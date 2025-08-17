@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <title>Booking Confirmation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            width: 90%;
+            max-width: 700px;
+            position: relative;
+        }
+        .back-button {
+            position: absolute;
+            top: -50px;
+            left: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #4a5568;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+        .back-button:hover {
+            transform: translateX(-5px);
+        }
+        .back-button::before {
+            content: '←';
+            margin-right: 8px;
+        }
+        .confirmation-box {
+            width: 100%;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .confirmation-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(to right, #00c6fb, #005bea);
+        }
+        h2 {
+            color: #2d3748;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        .success-message {
+            color: #48bb78;
+            font-size: 20px;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #f0fff4;
+            border-radius: 10px;
+        }
+        h3 {
+            color: #4a5568;
+            margin: 20px 0;
+        }
+        .booking-details {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        .booking-details p {
+            font-size: 16px;
+            margin: 12px 0;
+            color: #4a5568;
+        }
+        .booking-details strong {
+            color: #2d3748;
+        }
+        #download-btn {
+            margin-top: 30px;
+            padding: 12px 25px;
+            background: linear-gradient(to right, #00c6fb, #005bea);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s;
+            display: block;
+            width: fit-content;
+            margin: 30px auto 0;
+        }
+        #download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 198, 251, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'turf_list' %}" class="back-button">Back to Available Turfs</a>
+        <div class="confirmation-box" id="confirmation-card">
+            <h2>Booking Confirmation</h2>
+            <p class="success-message"><strong>Booking Successful!</strong></p>
+            <div class="booking-details">
+                <h3>Booking Details:</h3>
+                <p><strong>Turf Name:</strong> {{ booking.turf }}</p>
+                <p><strong>Location:</strong></p>
+                <p><strong>User:</strong> {{ booking.user }}</p>
+                <p><strong>From Time:</strong> {{ booking.from_time }}</p>
+                <p><strong>To Time:</strong> {{ booking.to_time }}</p>
+                <p><strong>Booked On:</strong> {{ booking.booked_on }}</p>
+            </div>
+        </div>
+        <button id="download-btn">Download as Image</button>
+    </div>
+    
+    <script>
+        document.getElementById('download-btn').addEventListener('click', function () {
+            html2canvas(document.getElementById('confirmation-card')).then(canvas => {
+                let link = document.createElement('a');
+                link.download = 'booking_turf_result.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                console.log("successfully printed");
+            });
+        });
+    </script>
+</body>
+</html>

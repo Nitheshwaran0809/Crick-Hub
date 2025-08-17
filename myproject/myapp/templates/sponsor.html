@@ -1,0 +1,167 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Sponsors in Madurai</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0066cc;
+            --secondary-color: #00796b;
+            --background-color: #f4f4f8;
+            --text-color: #333;
+            --accent-color: #ff4081;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--background-color);
+            line-height: 1.6;
+            color: var(--text-color);
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), #003366);
+            color: white;
+            text-align: center;
+            padding: 50px 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 2.8em;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .sponsor-list {
+            max-width: 1300px;
+            margin: 50px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+        .sponsor-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border-left: 6px solid var(--primary-color);
+        }
+        .sponsor-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .sponsor-name {
+            color: var(--primary-color);
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .sponsor-types {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .sponsor-type {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        .sponsor-address {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .location-icon {
+            color: var(--accent-color);
+            font-size: 22px;
+        }
+        .show-number {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .show-number:hover {
+            background-color: #003366;
+            transform: scale(1.05);
+        }
+        footer {
+            background: linear-gradient(135deg, var(--primary-color), #003366);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+        @media (max-width: 768px) {
+            .sponsor-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Cricket Sponsors in Madurai</h1>
+        <p>Discover local champions supporting cricket's growth</p>
+    </div>
+
+    <div class="sponsor-list">
+        {% for sponsor in sponsors %}
+            <div class="sponsor-card">
+                <div class="sponsor-name">{{ sponsor.name }}</div>
+                <div class="sponsor-types">
+                    {% for type in sponsor.types.all %}
+                        <span class="sponsor-type">{{ type.name }}</span>
+                    {% endfor %}
+                </div>
+                <div class="sponsor-address">
+                    <i class="fas fa-map-marker-alt location-icon"></i>
+                    {{ sponsor.address }}
+                </div>
+                <button 
+                    class="show-number" 
+                    onclick="toggleNumber(this)" 
+                    data-phone="{{ sponsor.phone }}">
+                    Show Number
+                </button>
+            </div>
+        {% endfor %}
+    </div>
+
+    <footer>
+        <p>© 2025 Cricket Sponsors. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        function toggleNumber(button) {
+            const phone = button.getAttribute('data-phone');
+            if (button.innerText === 'Show Number') {
+                button.innerText = phone;
+            } else {
+                button.innerText = 'Show Number';
+            }
+        }
+    </script>
+</body>
+</html>

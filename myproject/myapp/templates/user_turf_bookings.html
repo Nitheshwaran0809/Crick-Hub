@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Turfs and Bookings</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-r from-blue-200 to-blue-500">
+    <div class="container mx-auto p-6">
+        <h1 class="text-4xl font-extrabold text-white mb-8 text-center">Your Turfs and Bookings</h1>
+
+        <!-- User's Turfs -->
+        <div>
+            <h2 class="text-3xl font-bold text-white mb-6">Your Turfs</h2>
+            {% if user_turfs %}
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {% for turf in user_turfs %}
+                        <div class="bg-white rounded-lg shadow-lg overflow-hidden transition-transform transform hover:scale-105">
+                            <img src="{{ turf.image.url }}" alt="{{ turf.ground_name }}" class="h-48 w-full object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold text-gray-800">{{ turf.ground_name }}</h3>
+                                <p class="text-gray-600">Location: {{ turf.location }}</p>
+                                <p class="text-gray-600">Size: {{ turf.size }}</p>
+                                <p class="text-gray-600">Price: ₹{{ turf.price }}</p>
+                                <button class="mt-4 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600">Book Now</button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-200">You don't own any turfs yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Booking Details -->
+        <div class="mt-12">
+            <h2 class="text-3xl font-bold text-white mb-6">Booking Details</h2>
+            {% if bookings %}
+                <table class="table-auto w-full bg-white rounded-lg shadow-lg overflow-hidden">
+                    <thead>
+                        <tr class="bg-blue-500 text-white">
+                            <th class="px-4 py-2 text-left">Booked By</th>
+                            <th class="px-4 py-2 text-left">Turf Name</th>
+                            <th class="px-4 py-2 text-left">Start Date & Time</th>
+                            <th class="px-4 py-2 text-left">End Date & Time</th>
+                            <th class="px-4 py-2 text-left">Booked On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                            <tr class="border-t hover:bg-gray-100">
+                                <td class="px-4 py-2">{{ booking.user.username }}</td>
+                                <td class="px-4 py-2">{{ booking.turf.ground_name }}</td>
+                                <td class="px-4 py-2">{{ booking.from_time }}</td>
+                                <td class="px-4 py-2">{{ booking.to_time }}</td>
+                                <td class="px-4 py-2">{{ booking.booked_on }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="text-gray-200">No bookings found.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

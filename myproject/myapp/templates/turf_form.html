@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turf Booking Form</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary-color: #14b8a6;
+            --primary-dark: #0f766e;
+            --primary-light: #99f6e4;
+            --primary-gradient: linear-gradient(135deg, #14b8a6, #0d9488);
+            --secondary-color: #f59e0b;
+            --secondary-gradient: linear-gradient(135deg, #f59e0b, #d97706);
+            --text-color: #334155;
+            --text-light: #64748b;
+            --bg-color: #f8fafc;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --card-shadow: 0 10px 25px rgba(15, 118, 110, 0.1);
+            --card-shadow-hover: 0 15px 35px rgba(15, 118, 110, 0.2);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #f1f5f9;
+            background-image: 
+                radial-gradient(var(--primary-light) 2px, transparent 2px),
+                radial-gradient(var(--primary-light) 2px, transparent 2px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            background-attachment: fixed;
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.05) 0%, rgba(15, 118, 110, 0.1) 100%);
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            position: relative;
+        }
+        
+        .header {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .header-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: var(--primary-gradient);
+            z-index: 1;
+        }
+        
+        /* Soccer field pattern in header */
+        .field-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(to right, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.1) 50%, transparent 50%, transparent 100%),
+                linear-gradient(to bottom, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.1) 50%, transparent 50%, transparent 100%);
+            background-size: 20px 20px;
+            opacity: 0.3;
+            z-index: 2;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 3;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--white);
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+        
+        .curve {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: var(--white);
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            z-index: 4;
+        }
+        
+        .form-container {
+            padding: 40px;
+        }
+        
+        .message {
+            margin-bottom: 25px;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .message.success {
+            background-color: rgba(20, 184, 166, 0.15);
+            color: var(--primary-dark);
+            border: 1px solid rgba(20, 184, 166, 0.3);
+        }
+        
+        .message.error {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #b91c1c;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .message::before {
+            content: "\f058";
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            margin-right: 12px;
+            font-size: 18px;
+        }
+        
+        .message.error::before {
+            content: "\f057";
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group:hover {
+            transform: translateY(-2px);
+        }
+        
+        .input-icon-wrapper {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-color);
+            font-size: 18px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group:focus-within label {
+            color: var(--primary-color);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.1);
+            background-color: var(--white);
+        }
+        
+        input::placeholder {
+            color: var(--text-light);
+            opacity: 0.7;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .file-upload {
+            background-color: var(--bg-color);
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .file-upload:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(20, 184, 166, 0.05);
+        }
+        
+        .file-upload-icon {
+            font-size: 40px;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .file-upload-text {
+            color: var(--text-color);
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .file-upload-subtext {
+            color: var(--text-light);
+            font-size: 12px;
+        }
+        
+        .file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .preview-container {
+            margin-top: 15px;
+            height: 200px;
+            overflow: hidden;
+            border-radius: 12px;
+            display: none;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .preview-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .preview-container:hover .preview-image {
+            transform: scale(1.05);
+        }
+        
+        .submit-btn {
+            background-image: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(20, 184, 166, 0.4);
+        }
+        
+        .submit-btn::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: -100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.6s ease;
+        }
+        
+        .submit-btn:hover::after {
+            left: 100%;
+        }
+        
+        .form-section {
+            background-color: var(--white);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s ease;
+        }
+        
+        .form-section:hover {
+            box-shadow: var(--card-shadow-hover);
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background-image: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .turf-size-icon {
+            transform: rotate(45deg);
+        }
+        
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 25px 20px;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .header {
+                height: 150px;
+            }
+            
+            h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-bg"></div>
+            <div class="field-pattern"></div>
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-futbol"></i>
+                </div>
+                <h2>Turf Booking Portal</h2>
+                <p class="subtitle">Register your premium football ground</p>
+            </div>
+            <div class="curve"></div>
+        </div>
+
+        <div class="form-container">
+            {% for message in messages %}
+            <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+
+            <form action="." method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="turf">
+                
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="section-title">Basic Information</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="turf-name">Turf Name</label>
+                        <div class="input-icon-wrapper">
+                            <i class="input-icon fas fa-signature"></i>
+                            <input type="text" id="turf-name" name="turf-name" placeholder="Enter your turf's name" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="turf-location">Turf Location</label>
+                        <div class="input-icon-wrapper">
+                            <i class="input-icon fas fa-map-marker-alt"></i>
+                            <input type="text" id="turf-location" name="turf-location" placeholder="Enter complete address" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-map"></i>
+                        </div>
+                        <div class="section-title">Location Coordinates</div>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="t-latitude">Latitude</label>
+                            <div class="input-icon-wrapper">
+                                <i class="input-icon fas fa-globe-americas"></i>
+                                <input type="text" id="t-latitude" name="t-latitude" placeholder="e.g., 19.0760" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="t-longitude">Longitude</label>
+                            <div class="input-icon-wrapper">
+                                <i class="input-icon fas fa-globe-americas"></i>
+                                <input type="text" id="t-longitude" name="t-longitude" placeholder="e.g., 72.8777" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-ruler turf-size-icon"></i>
+                        </div>
+                        <div class="section-title">Turf Details</div>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="t-size">Turf Size</label>
+                            <div class="input-icon-wrapper">
+                                <i class="input-icon fas fa-expand-arrows-alt"></i>
+                                <input type="text" id="t-size" name="t-size" placeholder="e.g., 100x50 meters" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="t-price">Price per Hour (₹)</label>
+                            <div class="input-icon-wrapper">
+                                <i class="input-icon fas fa-indian-rupee-sign"></i>
+                                <input type="number" id="t-price" name="t-price" min="0" placeholder="Enter hourly rate" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-image"></i>
+                        </div>
+                        <div class="section-title">Turf Images</div>
+                    </div>
+                    
+                    <div class="file-upload">
+                        <input type="file" id="t-image" name="t-image" accept="image/*" class="file-input" required>
+                        <div class="file-upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <div class="file-upload-text">Click to upload or drag and drop</div>
+                        <div class="file-upload-subtext">Supports: JPG, PNG, WEBP (Max: 5MB)</div>
+                    </div>
+                    
+                    <div class="preview-container" id="preview-container">
+                        <img id="preview-image" class="preview-image" src="#" alt="Preview">
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-paper-plane"></i>
+                    Register Turf
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Image preview functionality
+        const fileInput = document.getElementById('t-image');
+        const previewContainer = document.getElementById('preview-container');
+        const previewImage = document.getElementById('preview-image');
+        
+        fileInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Form sections entrance animation
+        const formSections = document.querySelectorAll('.form-section');
+        formSections.forEach((section, index) => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                section.style.transition = 'all 0.5s ease';
+                section.style.opacity = '1';
+                section.style.transform = 'translateY(0)';
+            }, 100 * (index + 1));
+        });
+    </script>
+</body>
+</html>

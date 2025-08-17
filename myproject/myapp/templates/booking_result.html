@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmation</title>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f7f7f7;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .back-link {
+            margin-bottom: 20px;
+        }
+
+        .home-button {
+            padding: 12px 25px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 18px;
+            transition: background-color 0.3s ease;
+        }
+
+        .home-button:hover {
+            background-color: #0056b3;
+        }
+
+        .confirmation-box {
+            width: 100%;
+            max-width: 600px;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            animation: fadeIn 0.5s ease-in-out;
+            margin-bottom: 20px;
+        }
+
+        #download-btn {
+            padding: 12px 25px;
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background-color 0.3s ease;
+        }
+
+        #download-btn:hover {
+            background-color: #218838;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        h2 {
+            color: #28a745;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 18px;
+            line-height: 1.5;
+            color: #555;
+            margin: 10px 0;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .home-button, 
+            #download-btn {
+                padding: 10px 20px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="back-link">
+        <a href="{% url 'ground_list' %}" class="home-button">Go Back to Available Grounds</a>
+    </div>
+
+    <div class="confirmation-box">
+        <h2>Booking Successful!</h2>
+        <p>Thank you, <strong>{{ user.username }}</strong>, for booking!</p>
+        <p><strong>Ground:</strong> {{ ground.ground_name }}</p>
+        <p><strong>Price:</strong> {{ ground.price }}</p>
+        <p><strong>Location:</strong> {{ ground.location }}</p>
+        <p><strong>Session:</strong> {{ section }}</p>
+        <p><strong>Booking Date & Time:</strong> {{ booked_on|date:"D, Y M D H:i" }}</p>
+    </div>
+
+    <button id="download-btn">Download as Image</button>
+
+    <script>
+        document.getElementById('download-btn').addEventListener('click', function () {
+            html2canvas(document.querySelector('.confirmation-box')).then(canvas => {
+                let link = document.createElement('a');
+                link.download = 'booking_result.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        });
+    </script>
+</body>
+</html>

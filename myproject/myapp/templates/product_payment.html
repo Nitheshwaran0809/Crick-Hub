@@ -1,0 +1,259 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Payment - Cricket Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <style>
+        .payment-section {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .product-image {
+            max-width: 200px;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'product_list' %}">
+                <i class="bi bi-dribbble me-2"></i>Cricket Shop
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="payment-section">
+            <h2 class="mb-4"><i class="bi bi-credit-card me-2"></i>Complete Your Purchase</h2>
+
+            <form method="post" class="needs-validation" novalidate>
+                {% csrf_token %}
+                
+                <div class="row">
+                    <!-- Order Summary -->
+                    <!-- Modify the Order Summary section in product_payment.html -->
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Order Summary</h5>
+        <div class="text-center mb-3">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+            {% endif %}
+        </div>
+        <h6>{{ product.name }}</h6>
+        <p class="text-muted">{{ product.description|truncatewords:20 }}</p>
+        
+        <!-- Add quantity selector -->
+        <div class="mb-3">
+            <label for="quantity" class="form-label">Quantity</label>
+            <div class="input-group">
+                <button type="button" class="btn btn-outline-secondary" id="decreaseQuantity">-</button>
+                <input type="number" class="form-control text-center" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock }}" required>
+                <button type="button" class="btn btn-outline-secondary" id="increaseQuantity">+</button>
+            </div>
+            <small class="text-muted">Available stock: {{ product.stock }}</small>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <span>Price per item:</span>
+            <span class="fw-bold">₹{{ product.price }}</span>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between">
+            <span>Subtotal:</span>
+            <span class="fw-bold" id="subtotal">₹0.00</span>
+        </div>
+        <div class="d-flex justify-content-between">
+            <span>Shipping Charge (10%):</span>
+            <span class="fw-bold" id="shippingCharge">₹0.00</span>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between">
+            <span>Total Amount:</span>
+            <span class="fw-bold" id="totalAmount">₹0.00</span>
+        </div>
+        
+        
+    </div>
+</div>
+
+                    <!-- Payment Details -->
+                    <div class="col-md-6">
+                        <!-- Modify the Payment Method section in product_payment.html -->
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Payment Method</h5>
+        
+        <div class="mb-3">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="payment_method" value="card" id="cardPayment">
+                <label class="form-check-label" for="cardPayment">
+                    <i class="bi bi-credit-card me-2"></i>Credit/Debit Card
+                </label>
+            </div>
+            <div id="cardDetails" class="ms-4 mb-3 d-none">
+                <div class="mb-2">
+                    <label class="form-label">Card Number</label>
+                    <input type="text" class="form-control" name="card_number" pattern="[0-9]{16}" placeholder="1234 5678 9012 3456">
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <label class="form-label">Expiry Date</label>
+                        <input type="text" class="form-control" name="card_expiry" placeholder="MM/YY">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">CVV</label>
+                        <input type="text" class="form-control" name="card_cvv" pattern="[0-9]{3,4}" placeholder="123">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="payment_method" value="upi" id="upiPayment">
+                <label class="form-check-label" for="upiPayment">
+                    <i class="bi bi-phone me-2"></i>UPI Payment
+                </label>
+            </div>
+            <div id="upiDetails" class="ms-4 mb-3 d-none">
+                <label class="form-label">UPI ID</label>
+                <input type="text" class="form-control" name="upi_id" placeholder="yourname@upi">
+                <div class="text-center mt-3">
+                    <img src="{% static 'images/upi_qr_code.jpeg' %}" alt="UPI QR Code" width="150">
+                    <p class="text-muted">Scan to Pay</p>
+                </div>
+            </div>
+            
+
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="payment_method" value="cod" id="codPayment" checked>
+                <label class="form-check-label" for="codPayment">
+                    <i class="bi bi-cash me-2"></i>Cash on Delivery
+                </label>
+            </div>
+        </div>
+
+        <h5 class="card-title mt-4">Delivery Address</h5>
+        <div class="mb-3">
+            <label for="shipping_address" class="form-label">Address</label>
+            <textarea class="form-control" id="shipping_address" name="shipping_address" rows="3" required>{{ user.location }}</textarea>
+        </div>
+        <div class="mb-3">
+            <label for="phone" class="form-label">Phone Number</label>
+            <input type="tel" class="form-control" id="phone" name="phone" value="{{ user.mobile }}" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100" id="submitButton">
+            <i class="bi bi-lock me-2"></i>
+            <span id="buttonText">Confirm Order</span>
+        </button>
+    </div>
+</div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get required elements
+            const quantityInput = document.getElementById('quantity');
+            const decreaseBtn = document.getElementById('decreaseQuantity');
+            const increaseBtn = document.getElementById('increaseQuantity');
+            const subtotalSpan = document.getElementById('subtotal');
+            const shippingChargeSpan = document.getElementById('shippingCharge');
+            const totalAmountSpan = document.getElementById('totalAmount');
+        
+            // Get product price and stock from Django context
+            const pricePerItem = parseFloat("{{ product.price }}");
+            const maxStock = parseInt("{{ product.stock }}");
+        
+            // Function to update total amount
+            function updateTotalAmount() {
+                const quantity = parseInt(quantityInput.value) || 1;
+                const subtotal = quantity * pricePerItem;
+                const shippingCharge = subtotal * 0.10;  // 10% shipping charge
+                const total = subtotal + shippingCharge;
+        
+                // Update HTML values
+                subtotalSpan.textContent = '₹' + subtotal.toFixed(2);
+                shippingChargeSpan.textContent = '₹' + shippingCharge.toFixed(2);
+                totalAmountSpan.textContent = '₹' + total.toFixed(2);
+            }
+        
+            // Event listeners for quantity change
+            decreaseBtn.addEventListener('click', () => {
+                let currentValue = parseInt(quantityInput.value);
+                if (currentValue > 1) {
+                    quantityInput.value = currentValue - 1;
+                    updateTotalAmount();
+                }
+            });
+        
+            increaseBtn.addEventListener('click', () => {
+                let currentValue = parseInt(quantityInput.value);
+                if (currentValue < maxStock) {
+                    quantityInput.value = currentValue + 1;
+                    updateTotalAmount();
+                }
+            });
+        
+            quantityInput.addEventListener('change', () => {
+                let value = parseInt(quantityInput.value);
+                if (value < 1) value = 1;
+                if (value > maxStock) value = maxStock;
+                quantityInput.value = value;
+                updateTotalAmount();
+            });
+        
+            // Payment Method Logic
+            const cardPayment = document.getElementById('cardPayment');
+            const upiPayment = document.getElementById('upiPayment');
+            const codPayment = document.getElementById('codPayment');
+            const cardDetails = document.getElementById('cardDetails');
+            const upiDetails = document.getElementById('upiDetails');
+            const buttonText = document.getElementById('buttonText');
+            const submitButton = document.getElementById('submitButton');
+        
+            function updatePaymentFields() {
+                cardDetails.classList.add('d-none');
+                upiDetails.classList.add('d-none');
+        
+                if (cardPayment.checked) {
+                    cardDetails.classList.remove('d-none');
+                    buttonText.textContent = 'Pay Now';
+                    submitButton.classList.remove('btn-success');
+                    submitButton.classList.add('btn-primary');
+                } else if (upiPayment.checked) {
+                    upiDetails.classList.remove('d-none');
+                    buttonText.textContent = 'Pay Now';
+                    submitButton.classList.remove('btn-success');
+                    submitButton.classList.add('btn-primary');
+                } else if (codPayment.checked) {
+                    buttonText.textContent = 'Confirm Order';
+                    submitButton.classList.remove('btn-primary');
+                    submitButton.classList.add('btn-success');
+                }
+            }
+        
+            // Attach event listeners to payment options
+            [cardPayment, upiPayment, codPayment].forEach(paymentMethod => {
+                paymentMethod.addEventListener('change', updatePaymentFields);
+            });
+        
+            // Initialize values on page load
+            updateTotalAmount();
+            updatePaymentFields();
+        });
+        </script>
+        
+<script src="{% static 'js/payment.js' %}"></script>
+
+</body>
+</html>

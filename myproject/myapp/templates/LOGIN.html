@@ -1,0 +1,262 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crick Hub - Login</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            width: 85%;
+            max-width: 1000px;
+            overflow: hidden;
+            height: 600px;
+        }
+
+        .image-section {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .form-section {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-color: white;
+        }
+
+        h1 {
+            text-align: center;
+            color: #064663;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+
+        .form-group input:focus {
+            border-color: #1e81b0;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(30, 129, 176, 0.2);
+            background-color: white;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: #1e81b0;
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            background-color: #064663;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(30, 129, 176, 0.2);
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 25px;
+            color: #064663;
+            font-size: 0.95em;
+        }
+
+        .link a {
+            color: #1e81b0;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .link a:hover {
+            color: #064663;
+            text-decoration: underline;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        .success {
+            color: #28a745;
+            text-align: center;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+
+        .show-password {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .show-password input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .show-password label {
+            font-size: 0.9em;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: 8px;
+        }
+
+        .forgot-password a {
+            color: #1e81b0;
+            font-size: 0.9em;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .forgot-password a:hover {
+            color: #064663;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                height: auto;
+                margin: 20px;
+                width: 90%;
+            }
+
+            .image-section {
+                height: 200px;
+            }
+
+            .form-section {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="image-section">
+            <img src="{% static 'images/lgpageimage.png' %}" alt="Cricket Stadium">
+        </div>
+        <div class="form-section">
+            <h1>Welcome Back</h1>
+            <form id="loginForm" action="{% url 'login' %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}" />
+                
+                <div class="form-group">
+                    <label for="email">Username</label>
+                    <input type="text" id="email" name="email" placeholder="" required />
+                    <div class="error" id="emailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="" required />
+                    <div class="error" id="passwordError"></div>
+                    <div class="show-password">
+                        <input type="checkbox" id="togglePassword" />
+                        <label for="togglePassword">Show password</label>
+                    </div>
+                    <div class="forgot-password">
+                        <a href="{% url 'forgot' %}">Forgot Password?</a>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">Sign In</button>
+                <div class="success" id="successMessage"></div>
+            </form>
+            <div class="link">
+                Don't have an account? <a href="{% url 'reg' %}">Register Now</a>
+            </div>
+        </div>
+    </div>
+
+    {% if messages %}
+        <div>
+            {% for message in messages %}
+                <div class="messages {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <script>
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+
+        togglePassword.addEventListener('change', () => {
+            passwordInput.type = togglePassword.checked ? 'text' : 'password';
+        });
+    </script>
+</body>
+</html>

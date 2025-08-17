@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ event.name }} - Your Event Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-r from-blue-100 to-green-100">
+    <div class="container mx-auto p-4">
+        <h1 class="text-3xl font-bold text-gray-800 mb-4">{{ event.name }} - Event Details</h1>
+
+        <!-- Display Event Details -->
+        <div class="space-y-6">
+            {% for team in teams %}
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden border border-gray-200">
+                    <div class="p-4 bg-gradient-to-r from-gray-50 to-gray-100">
+                        <h2 class="text-xl font-bold text-gray-800">{{ team.name }}</h2>
+                        <div class="mt-2 text-gray-600">
+                            <p>Players:</p>
+                            <button onclick="togglePlayers('{{ team.id }}')" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition-colors">
+                                View Players
+                            </button>
+                            <div id="players-{{ team.id }}" class="hidden mt-4">
+                                <ul>
+                                    {% for player in players %}
+                                        {% if player.team.id == team.id %}
+                                            <li>{{ player.name }} - Role: {{ player.get_role_display }} - Age: {{ player.age }}</li>
+                                        {% endif %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // Toggle the visibility of players list
+        function togglePlayers(teamId) {
+            const playersDiv = document.getElementById('players-' + teamId);
+            playersDiv.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>

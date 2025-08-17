@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Crick-Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .center-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .center-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e40af, #1d4ed8);
+        }
+        .circular-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 3px solid white;
+        }
+        .circular-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Header Section -->
+    <header class="gradient-bg text-white shadow-md">
+        <nav class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="circular-logo">
+                    <img src="{% static 'images/cricketlogo.jpg' %}" alt="Crick-Hub Logo">
+                </div>
+                <div class="text-2xl font-bold">Crick-Hub</div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Section -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Title Section -->
+        <h1 class="text-4xl font-bold text-center text-blue-700 mb-8">
+            {{ title }}
+        </h1>
+
+        <!-- Filter Buttons -->
+        <div class="flex justify-center space-x-4 mb-8">
+            <a href="{% url 'center_list' %}"
+               class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                All
+            </a>
+            <a href="{% url 'center_filter' center_type='coaching_center' %}"
+               class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                Coaching Centers
+            </a>
+            <a href="{% url 'center_filter' center_type='practice_nets' %}"
+               class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                Nets
+            </a>
+        </div>
+
+        <!-- Coaching Centers Cards Display -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for center in centers %}
+            <div class="center-card bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl">
+                {% if center.image %}
+                    <img src="{{ center.image.url }}" alt="{{ center.name }}" class="w-full h-48 object-cover">
+                {% else %}
+                    <div class="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-500">
+                        No Image Available
+                    </div>
+                {% endif %}
+
+                <div class="p-5">
+                    <h2 class="text-xl font-bold text-blue-700 mb-2">{{ center.name }}</h2>
+
+                    <span class="inline-block bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full mb-3">
+                        {{ center.get_center_type_display }}
+                    </span>
+
+                    <div class="space-y-2 text-gray-600">
+                        <p class="flex items-center">
+                            <i class="fas fa-map-marker-alt text-blue-500 mr-3"></i>
+                            {{ center.address }} - {{ center.pincode }}
+                        </p>
+
+                        <p class="flex items-center">
+                            <i class="fas fa-phone-alt text-blue-500 mr-3"></i>
+                            {{ center.phone_number }}
+                        </p>
+
+                        <p class="flex items-center">
+                            <i class="fas fa-clock text-blue-500 mr-3"></i>
+                            {{ center.opening_time|time:"g:i A" }} - {{ center.closing_time|time:"g:i A" }}
+                        </p>
+
+                        {% if center.website %}
+                        <a href="{{ center.website }}" 
+                           target="_blank" 
+                           rel="noopener noreferrer" 
+                           class="flex items-center text-blue-600 hover:text-blue-800 transition-colors">
+                            <i class="fas fa-globe text-blue-500 mr-3"></i>
+                            Visit Website
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="gradient-bg text-white py-6 mt-8">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2025 Crick-Hub. All Rights Reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,526 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrickHub</title>
+    <style>
+        /* General styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Navigation Bar */
+        .top-nav {
+            background: linear-gradient(135deg, #0055A4, #0077CC);
+            padding: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+        }
+
+        .logo img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover img {
+            transform: scale(1.1);
+        }
+
+        .logo h1 {
+            color: #FFFFFF;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .menu {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .menu-item {
+            position: relative;
+        }
+
+        .menu-item > a {
+            text-decoration: none;
+            color: #FFFFFF;
+            font-weight: 500;
+            padding: 0.75rem 1rem;
+            border-radius: 0.25rem;
+            transition: all 0.3s ease;
+            display: block;
+        }
+
+        .menu-item:hover > a {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 200px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 0.5rem;
+            padding: 0.5rem 0;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .menu-item:hover .dropdown-content {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dropdown-content a {
+            color: #333;
+            padding: 0.75rem 1.5rem;
+            display: block;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f8f9fa;
+            color: #0055A4;
+            padding-left: 2rem;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .auth-btn {
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .login-btn {
+            background: transparent;
+            border: 2px solid #FFFFFF;
+            color: #FFFFFF;
+        }
+
+        .login-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .register-btn {
+            background: #FFFFFF;
+            color: #0055A4;
+        }
+
+        .register-btn:hover {
+            background-color: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Rest of your existing styles remain the same */
+        /* Slideshow styles */
+        .slider-container {
+            position: relative;
+            height: 500px;
+            overflow: hidden;
+            margin-top: 0;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0, 105, 148, 0.6), rgba(0, 61, 99, 0.8));
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            text-align: center;
+            color: white;
+            margin-top: 150px;
+        }
+
+        .slide-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .slide-content p {
+            font-size: 1.6rem;
+            margin-bottom: 2rem;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .slide-btn {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .slide-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #20c997, #28a745);
+        }
+
+        /* Services Section with enhanced styling */
+        .services-section {
+            padding: 6rem 2rem;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: #0055A4;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(135deg, #0055A4, #0077CC);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(135deg, #0055A4, #0077CC);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            color: #0055A4;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .service-card:hover .service-icon {
+            transform: scale(1.1);
+        }
+
+        .service-title {
+            font-size: 1.5rem;
+            color: #0055A4;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .service-description {
+            font-size: 1rem;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* Enhanced Footer */
+        .footer {
+            background: linear-gradient(135deg, #0055A4, #003366);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .footer p {
+            margin: 0.5rem 0;
+            opacity: 0.9;
+        }
+
+        .footer a {
+            color: #FFFFFF;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+        }
+
+        .footer a:hover {
+            color: #20c997;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .menu {
+                display: none;
+            }
+
+            .auth-buttons {
+                display: none;
+            }
+
+            .logo h1 {
+                font-size: 1.5rem;
+            }
+
+            .slide-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .slide-content p {
+                font-size: 1.2rem;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="top-nav">
+        <div class="nav-content">
+            <a href="#" class="logo">
+                <img src="{% static 'images/cricketlogo.jpg' %}" alt="CrickHub Logo">
+                <h1>CRICK-HUB</h1>
+            </a>
+            <div class="menu">
+                <div class="menu-item">
+                    <a href="#">About</a>
+                    <div class="dropdown-content">
+                        <a href="#">Our Story</a>
+                        <a href="#">Mission & Vision</a>
+                        
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <a href="#">Services</a>
+                    <div class="dropdown-content">
+                        <a href="#">Venue Booking</a>
+                        <a href="#">Cricket Coaching Centers</a>
+                        <a href="#">Equipment Shop</a>
+                        <a href="#">Events & Tournaments</a>
+                        <a href="#">Memberships</a>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <a href="#">Contact</a>
+                    <div class="dropdown-content">
+                        <a href="#">Get in Touch</a>
+                        <a href="#">Support</a>
+                        <a href="#">Careers</a>
+                        <a href="#">Feedback</a>
+                    </div>
+                </div>
+            </div>
+            <div class="auth-buttons">
+                <a href="{% url 'login' %}" class="auth-btn register-btn">For Users</a>
+                <a href="{% url 'blogin' %}" class="auth-btn register-btn">For Buissness</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Rest of your existing content remains the same -->
+    <!-- Slideshow -->
+    <div class="slider-container">
+        <div class="slide active" style="background-image: url();">
+            <div class="overlay"></div>
+            <div class="slide-content">
+                <h1>CrickHub</h1>
+                <p>Your Premier Cricket Destination</p>
+                <a href="#" class="slide-btn">Learn More</a>
+            </div>
+        </div>
+        <div class="slide" style="background-image: url('');">
+            <div class="overlay"></div>
+            <div class="slide-content">
+                <h1>Venue Booking Made Easy</h1>
+                <p>Find the perfect venue for your matches</p>
+                <a href="#" class="slide-btn">Explore Venues</a>
+            </div>
+        </div>
+        <div class="slide" style="background-image: url " >
+            <div class="overlay"></div>
+            <div class="slide-content">
+                <h1>Join Exciting Events</h1>
+                <p>Participate in thrilling cricket tournaments</p>
+                <a href="#" class="slide-btn">View Events</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services Section -->
+    <section class="services-section">
+        <h2 class="section-title">Our Services</h2>
+        <div class="services-grid">
+            <div class="service-card">
+                <div class="service-icon">🏟️</div>
+                <h3 class="service-title">Venue Booking</h3>
+                <p class="service-description">Reserve the best venues for your matches and tournaments.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">🎉</div>
+                <h3 class="service-title">Events</h3>
+                <p class="service-description">Participate in and organize thrilling cricket events near you.</p>
+            </div>
+            <!--<div class="service-card">
+                <div class="service-icon">🎒</div>
+                <h3 class="service-title"></h3>
+                <p class="service-description">Explore cricket culture worldwide through our curated tours.</p>
+            </div>-->
+            <div class="service-card">
+                <div class="service-icon">📚</div>
+                <h3 class="service-title">Coaching Centers</h3>
+                <p class="service-description">Find coaching centers to improve your skills or become a coach.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">🛒</div>
+                <h3 class="service-title">Cricket Gear</h3>
+                <p class="service-description">Shop high-quality cricket gear with just a few clicks.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">📅</div>
+                <h3 class="service-title">Memberships</h3>
+                <p class="service-description">Get access to exclusive memberships for great deals and offers.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">💼</div>
+                <h3 class="service-title">Selection Update</h3>
+                <p class="service-description">Stay updated with the latest team selection updates and news.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">🤝</div>
+                <h3 class="service-title">Sponsors</h3>
+                <p class="service-description">Partner with us as a sponsor and promote your brand in the cricket world.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 CrickHub. All Rights Reserved.</p>
+        <p><a href="{% url 'term' %}">Privacy Policy</a> | <a href="{% url 'privacy' %}">Terms of Service</a></p>
+    </footer>
+
+    <script>
+        // JavaScript for the image slideshow
+        let slideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+
+        function showSlides() {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slideIndex++;
+            if (slideIndex > slides.length) slideIndex = 1;
+            slides[slideIndex - 1].classList.add('active');
+            setTimeout(showSlides, 4000); // Change slide every 4 seconds
+        }
+
+        showSlides(); // Start the slideshow
+    </script>
+</body>
+</html>

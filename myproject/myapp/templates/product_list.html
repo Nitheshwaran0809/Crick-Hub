@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Shop - Seller Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+        }
+        
+        .navbar {
+            background-color: #0f2557 !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .container {
+            padding-top: 20px;
+            padding-bottom: 40px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-img-top {
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+        
+        .card-body {
+            color: #343a40;
+        }
+        
+        .nav-tabs {
+            border-bottom: none;
+            margin-bottom: 25px;
+        }
+        
+        .nav-tabs .nav-link {
+            color: rgba(255, 255, 255, 0.7);
+            border: none;
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+        }
+        
+        .nav-tabs .nav-link:hover:not(.active) {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .btn-primary {
+            background-color: #4e73df;
+            border-color: #4e73df;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a5ed8;
+            border-color: #3a5ed8;
+        }
+        
+        .btn-danger {
+            background-color: #e74a3b;
+            border-color: #e74a3b;
+        }
+        
+        .badge {
+            font-size: 0.875rem;
+            padding: 6px 10px;
+            border-radius: 20px;
+        }
+        
+        h2 {
+            margin-bottom: 25px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .alert {
+            border-radius: 8px;
+        }
+        
+        .table {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            overflow: hidden;
+            color: #343a40;
+        }
+        
+        .table thead {
+            background-color: #4e73df;
+            color: white;
+        }
+        
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: rgba(0, 123, 255, 0.05);
+        }
+        
+        .modal-content {
+            border-radius: 10px;
+        }
+        
+        .modal-header {
+            background-color: #4e73df;
+            color: white;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+        
+        .stats-card {
+            background: linear-gradient(45deg, #36b9cc 0%, #1cc88a 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-cricket me-2"></i>Cricket Shop
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Stats Summary -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <h5><i class="bi bi-box-seam me-2"></i>Total Products</h5>
+                    <h2 class="mb-0">{{ products|length }}</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <h5><i class="bi bi-cart-check me-2"></i>Total Orders</h5>
+                    <h2 class="mb-0">{{ seller_orders|length }}</h2>
+                </div>
+            </div>
+            
+        </div>
+
+        <ul class="nav nav-tabs mb-4">
+            <li class="nav-item">
+                <a class="nav-link active" href="#products" data-bs-toggle="tab">
+                    <i class="bi bi-grid-3x3-gap me-2"></i>My Products
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#orders" data-bs-toggle="tab">
+                    <i class="bi bi-clipboard-check me-2"></i>Purchase Orders
+                </a>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Products Tab -->
+            <div class="tab-pane fade show active" id="products">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2><i class="bi bi-grid-3x3-gap me-2"></i>My Products</h2>
+                    <a href="{% url 'add_product' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>Add New Product
+                    </a>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                <div class="row">
+                    {% for product in products %}
+                        <div class="col-md-4 mb-4" data-product-id="{{ product.pk }}">
+                            <div class="card h-100" id="product-{{ product.pk }}">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                                {% endif %}
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ product.name }}</h5>
+                                    <p class="card-text text-muted">{{ product.description|truncatewords:20 }}</p>
+                                    
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="fw-bold text-primary">₹{{ product.price }}</span>
+                                        <span class="badge bg-info">Stock: {{ product.stock }}</span>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <span class="text-warning">
+                                            {% for i in "12345"|make_list %}
+                                                {% if forloop.counter <= product.average_rating|floatformat:"0" %}
+                                                    <i class="bi bi-star-fill"></i>
+                                                {% elif forloop.counter <= product.average_rating|add:"0.5"|floatformat:"0" %}
+                                                    <i class="bi bi-star-half"></i>
+                                                {% else %}
+                                                    <i class="bi bi-star"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </span>
+                                        <span class="text-muted ms-2">{{ product.average_rating }} / 5</span>
+                                    </div>
+                                    
+                                    <h6>User Reviews:</h6>
+                                    <div class="reviews-container mb-3" style="max-height: 150px; overflow-y: auto;">
+                                        {% for review in product.reviews.all %}
+                                            <div class="review-item mb-2 p-2 border-bottom">
+                                                <div class="d-flex justify-content-between">
+                                                    <span class="fw-bold">{{ review.user.username }}</span>
+                                                    <span class="badge bg-warning text-dark">{{ review.rating }}/5</span>
+                                                </div>
+                                                <p class="mb-0 small">{{ review.comment }}</p>
+                                            </div>
+                                        {% empty %}
+                                            <p class="text-muted small">No reviews yet</p>
+                                        {% endfor %}
+                                    </div>
+                                    
+                                    <div class="d-grid gap-2">
+                                        <div class="btn-group">
+                                            <a href="{% url 'edit_product' product.pk %}" class="btn btn-primary flex-grow-1">
+                                                <i class="bi bi-pencil me-1"></i>Edit
+                                            </a>
+                                            <a href="{% url 'delete_product' product.pk %}" class="btn btn-danger flex-grow-1">
+                                                <i class="bi bi-trash me-1"></i>Delete
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>No products added yet.
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div class="tab-pane fade" id="orders">
+                <h2 class="mb-4"><i class="bi bi-clipboard-check me-2"></i>Purchase Orders</h2>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th><i class="bi bi-calendar me-2"></i>Order Date</th>
+                                <th><i class="bi bi-box me-2"></i>Product</th>
+                                <th><i class="bi bi-person me-2"></i>Customer</th>
+                                <th><i class="bi bi-123 me-2"></i>Quantity</th>
+                                <th><i class="bi bi-currency-rupee me-2"></i>Total Amount</th>
+                                <th><i class="bi bi-credit-card me-2"></i>Payment Status</th>
+                                <th><i class="bi bi-geo-alt me-2"></i>Shipping Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in seller_orders %}
+                                {% for item in order.items.all %}
+                                    <tr>
+                                        <td>{{ order.order_date|date:"M d, Y" }}</td>
+                                        <td>{{ item.product.name }}</td>
+                                        <td>{{ order.user.user.username }}</td>
+                                        <td>{{ item.quantity }}</td>
+                                        <td>₹{{ item.price }}</td>
+                                        <td>
+                                            <span class="badge {% if order.payment_status == 'COMPLETED' %}bg-success{% elif order.payment_status == 'PENDING' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                                {{ order.payment_status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#addressModal{{ order.id }}">
+                                                <i class="bi bi-geo-alt"></i> View
+                                            </button>
+                                            <!-- Address Modal -->
+                                            <div class="modal fade" id="addressModal{{ order.id }}" tabindex="-1">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">
+                                                                <i class="bi bi-geo-alt me-2"></i>Shipping Address
+                                                            </h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <p>{{ order.shipping_address|linebreaks }}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        <i class="bi bi-inbox me-2"></i>No orders received yet.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

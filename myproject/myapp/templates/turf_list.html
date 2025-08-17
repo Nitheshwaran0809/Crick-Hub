@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Turfs</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f4f8;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e81b0, #064663);
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .action-buttons {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .header-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header-btn:hover {
+            background-color: white;
+            color: #064663;
+            transform: translateY(-2px);
+        }
+
+        .turf-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .turf-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .turf-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .turf-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .turf-content {
+            padding: 1.5rem;
+        }
+
+        .turf-name {
+            color: #064663;
+            font-size: 1.4rem;
+            margin: 0 0 1rem 0;
+            font-weight: 600;
+        }
+
+        .turf-detail {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+
+        .turf-detail strong {
+            min-width: 80px;
+            color: #1e81b0;
+        }
+
+        .book-btn {
+            display: inline-block;
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #1e81b0, #064663);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 500;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .book-btn:hover {
+            background: linear-gradient(135deg, #064663, #043847);
+            transform: translateY(-2px);
+        }
+
+        .map-container {
+            margin-top: 1rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .turf-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Available Turfs</h1>
+        
+    </header>
+
+    <div class="turf-container">
+        {% for turf in turfs %}
+        <div class="turf-card">
+            {% if turf.image %}
+                <img src="{{ turf.image.url }}" alt="{{ turf.ground_name }}" class="turf-image">
+            {% else %}
+                <img src="{% static 'images/default-turf.jpg' %}" alt="Default Turf" class="turf-image">
+            {% endif %}
+            
+            <div class="turf-content">
+                <h2 class="turf-name">{{ turf.ground_name }}</h2>
+                <div class="turf-detail">
+                    <strong>Location:</strong> {{ turf.location }}
+                </div>
+                <div class="turf-detail">
+                    <strong>Price:</strong> ₹{{ turf.price }}
+                </div>
+                <div class="turf-detail">
+                    <strong>Size:</strong> {{ turf.size }}
+                </div>
+                
+                <div class="map-container">
+                    {% if turf.map_html %}
+                        {{ turf.map_html|safe }}
+                    {% else %}
+                        <p>Map not available.</p>
+                    {% endif %}
+                </div>
+                
+                <a href="{% url 'book_turf' turf.id %}" class="book-btn">Book Now</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

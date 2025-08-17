@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Tournament Events</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        .nav-item {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: #3B82F6;
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .nav-item:hover::after,
+        .nav-item.active::after {
+            width: 100%;
+        }
+
+        .status-pill {
+            transition: all 0.3s ease;
+        }
+
+        .event-card {
+            transition: all 0.3s ease;
+        }
+
+        .event-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-r from-blue-50 to-green-50 min-h-screen">
+    <div class="container mx-auto p-4 max-w-6xl">
+        <!-- Top Section -->
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 tracking-tight">Cricket Tournament Events</h1>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-white rounded-xl shadow-md mb-8">
+            <div class="flex gap-2 p-2">
+                <a href="?status=ALL" 
+                   class="nav-item flex-1 px-6 py-3 text-center rounded-lg font-medium text-gray-700 
+                          {% if current_status == 'ALL' %}
+                          bg-blue-50 text-blue-600 active
+                          {% else %}
+                          hover:bg-gray-50
+                          {% endif %}">
+                    All Events
+                </a>
+                <a href="?status=LIVE" 
+                   class="nav-item flex-1 px-6 py-3 text-center rounded-lg font-medium text-gray-700 
+                          {% if current_status == 'LIVE' %}
+                          bg-blue-50 text-blue-600 active
+                          {% else %}
+                          hover:bg-gray-50
+                          {% endif %}">
+                    Live Matches
+                    <span class="ml-2 px-2 py-0.5 text-xs bg-green-100 text-green-800 rounded-full">Live</span>
+                </a>
+                <a href="?status=FINISHED" 
+                   class="nav-item flex-1 px-6 py-3 text-center rounded-lg font-medium text-gray-700 
+                          {% if current_status == 'FINISHED' %}
+                          bg-blue-50 text-blue-600 active
+                          {% else %}
+                          hover:bg-gray-50
+                          {% endif %}">
+                    Completed
+                </a>
+                <a href="?status=SCHEDULED" 
+                   class="nav-item flex-1 px-6 py-3 text-center rounded-lg font-medium text-gray-700 
+                          {% if current_status == 'SCHEDULED' %}
+                          bg-blue-50 text-blue-600 active
+                          {% else %}
+                          hover:bg-gray-50
+                          {% endif %}">
+                    Upcoming
+                </a>
+            </div>
+        </div>
+
+        <!-- Events List -->
+        <div class="space-y-6">
+            {% for event in events %}
+            <div class="event-card bg-white rounded-xl shadow-md overflow-hidden border border-gray-100">
+                <div class="p-6">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800 mb-2">{{ event.name }}</h2>
+                            <div class="flex items-center gap-4 text-sm text-gray-600">
+                                <span class="flex items-center">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                              d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                    {{ event.venue }}
+                                </span>
+                                <span class="flex items-center">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                    {{ event.start_date|date:"d M" }} - {{ event.end_date|date:"d M Y" }}
+                                </span>
+                            </div>
+                        </div>
+                        <span class="status-pill px-4 py-1.5 rounded-full text-sm font-medium 
+                                   {% if event.status == 'LIVE' %}
+                                   bg-green-100 text-green-800
+                                   {% elif event.status == 'FINISHED' %}
+                                   bg-gray-100 text-gray-800
+                                   {% else %}
+                                   bg-yellow-100 text-yellow-800
+                                   {% endif %}">
+                            {{ event.status }}
+                        </span>
+                    </div>
+                    
+                    <div class="mt-4 flex justify-between items-center">
+                        <div class="flex items-center gap-4">
+                            <div class="text-sm text-gray-600">
+                                <span class="font-medium">Teams:</span> 
+                                <span class="ml-1">{{ event.registered_teams_count }} / {{ event.max_teams }}</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                <span class="font-medium">Registration Deadline:</span>
+                                <span class="ml-1">{{ event.registration_deadline|date:"d M Y" }}</span>
+                            </div>
+                        </div>
+                        {% if event.slots_available > 0 %}
+                        <a href="{% url 'register_team' event.id %}" 
+                           class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium 
+                                  rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                            Register Team
+                            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

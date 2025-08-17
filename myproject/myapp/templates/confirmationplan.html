@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .payment-card {
+            max-width: 450px;
+            margin: 50px auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border-radius: 15px;
+            text-align: center;
+            background: #fff;
+            padding: 20px;
+        }
+        .success-icon {
+            font-size: 60px;
+            color: #28a745;
+            margin-top: 10px;
+        }
+        .details {
+            margin-top: 15px;
+        }
+        .confirm-btn {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container">
+        <div class="card payment-card">
+            <i class="fas fa-check-circle success-icon"></i>
+            <h3 class="mt-3 text-success">Payment Successful</h3>
+            <p class="text-muted">Your membership has been activated successfully.</p>
+            <hr>
+            
+            <div class="details">
+                <h5><strong>Plan:</strong> {{ plan.name }}</h5>
+                <h6><strong>Amount Paid:</strong> ₹{{ plan.price }}</h6>
+                
+                <h6><strong>Status:</strong> <span class="text-success">Active</span></h6>
+            </div>
+
+            
+            <a href="{% url 'membership_plans' %}" class="btn btn-primary confirm-btn">
+                Go to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            console.log("Payment confirmation page loaded correctly.");
+        });
+        document.addEventListener("DOMContentLoaded", function() {
+    if (sessionStorage.getItem("reloadAfterPayment")) {
+        sessionStorage.removeItem("reloadAfterPayment");
+        location.reload();
+    }
+});
+
+document.querySelector(".confirm-btn")?.addEventListener("click", function() {
+    sessionStorage.setItem("reloadAfterPayment", "true");
+});
+    </script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - Cricket Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .cart-container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .table th, .table td {
+            vertical-align: middle;
+            text-align: center;
+        }
+        .btn-buy-now {
+            background-color: #ff9800;
+            border: none;
+        }
+        .btn-buy-now:hover {
+            background-color: #e68900;
+        }
+        .btn-pay-now {
+            background-color: #28a745;
+            color: white;
+        }
+        .btn-pay-now:hover {
+            background-color: #218838;
+        }
+        .badge.bg-danger {
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 0.35em 0.65em;
+}
+
+.nav-link .bi-cart3 {
+    color: white;
+}
+
+.nav-link:hover .bi-cart3 {
+    color: rgba(255, 255, 255, 0.9);
+}
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">🏏 Cricket Shop</a>
+            <div class="d-flex">
+                <a href="{% url 'user_product_list' %}" class="btn btn-primary me-2">Shop More</a>
+                <a href="{% url 'cart' %}" class="btn btn-outline-light position-relative">
+                    <i class="bi bi-cart3"></i>
+                    {% if cart_count > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            {{ cart_count }}
+                        </span>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cart Container -->
+    <div class="container mt-5">
+        <div class="cart-container">
+            <h2 class="text-center mb-4">🛒 Your Cart</h2>
+            
+            {% if cart_items %}
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart_items %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>₹{{ item.product.price }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>₹{{ item.total_price }}</td>
+                            <td>
+                                <a href="{% url 'remove_from_cart' item.pk %}" class="btn btn-danger btn-sm">🗑 Remove</a>
+                                <a href="" class="btn btn-buy-now btn-sm">🛍 Buy Now</a>
+                        
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <h4 class="text-end mt-3">Total: <strong>₹{{ total }}</strong></h4>
+                
+               <!-- <div class="text-center mt-4">
+                    <a href="" class="btn btn-success btn-lg">✅ Proceed to Checkout (All Items)</a>
+                </div>-->
+                
+            {% else %}
+                <p class="text-center text-muted">Your cart is empty. Start shopping now! 🛍</p>
+                <div class="text-center">
+                    <a href="{% url 'user_product_list' %}" class="btn btn-primary">Go to Shop</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
